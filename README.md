@@ -1,5 +1,7 @@
 # open-eda-repro
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24771993.svg)](https://doi.org/10.5281/zenodo.24771993)
+
 An empirical study of the reproducibility of open-source digital EDA flows
 (OpenROAD-flow-scripts and LibreLane) across tool parameters, tool versions and open PDKs.
 
@@ -198,8 +200,16 @@ Each item in `flow_steps` must define:
 - `tool`
 - `version`
 
+## Data
+
+The results of the paper (run records with metrics, artifact hashes and provenance; analysis
+CSVs; the input files of every figure and table) are archived on Zenodo:
+https://doi.org/10.5281/zenodo.24771993. With the code at tag `tcad-submission-v1`, the
+scripts in `scripts/` regenerate every figure and table of the paper from that archive (see its
+README).
+
 ## License
 
 The code is released under the MIT License (see `LICENSE`). The data archive of the paper
 (run records, analysis CSVs, figure data) is released separately under CC BY 4.0
-(https://creativecommons.org/licenses/by/4.0/).
+(https://creativecommons.org/licenses/by/4.0/), at https://doi.org/10.5281/zenodo.24771993.
