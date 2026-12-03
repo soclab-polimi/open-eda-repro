@@ -1,0 +1,15 @@
+# Example YAML configuration for the flow
+project_name: example_project
+verilog_files:
+  - examples/example.v
+clock_port: clk
+reset_port: rst
+clock_period: 10
+technology: sky130
+flow_steps:
+  - step: logic_synthesis
+    tool: yosys
+    version: "0.43"
+  - step: floorplan
+    tool: openroad
+    version: "2.0"

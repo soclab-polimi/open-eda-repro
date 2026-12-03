@@ -1,0 +1,92 @@
+# Pinned versions for every run. Images are referenced by digest only; tags are
+# informational and must never be used to pull. Changing any value here creates a
+# new experimental condition: record why in the commit message.
+
+orfs:
+  release: 26Q4
+  commit: ecb3cfdeb1cafd5c096dc4b3700f97a50329509c
+  image: docker.io/openroad/orfs@sha256:6da005d1c3447799f7401215174196c75ba9ec7e28417624d0c20225f85d594c
+  image_tag: 26Q3-705-gecb3cfdeb  # informational only
+  # Platforms fetched from flow/platforms/ at `commit` for native runs (E1 level L3).
+  # In container runs they come from the image itself.
+  platforms:
+    - common
+    - asap7
+    - gf180
+    - ihp-sg13g2
+    - nangate45
+    - sky130hd
+
+# ORFS versions of published papers (TCAD review, D2): only for the campaign groups that name
+# them with `orfs_version`, to measure the noise at the version a paper used. Never a default.
+# `metadata_target` / `metadata_file`: how that version writes its metrics (older ORFS writes
+# metadata-<variant>.json; `genmetrics` calls its util/genMetrics.py with --flowPath).
+orfs_versions:
+  orfs-agent:  # ORFS-agent (arXiv 2506.08332): "ORFS ce8d36a"
+    commit: ce8d36a7fef0ab9c47d183bcf078bce0f60f5a54
+    image: docker.io/openroad/orfs@sha256:6fe655d0d5f33e2f344ec4ce1641b613b7bb90ec4cda279d2407386ed78ff6b3
+    image_tag: v3.0-1548-gce8d36a7  # informational only
+    metadata_target: genmetrics  # its `metadata` target misses files under WORK_HOME
+    metadata_file: metadata-base.json
+  audopeda:  # AuDoPEDA (arXiv 2601.06268): "ORFS 93c42b"; baseline = unmodified OpenROAD
+    commit: 93c42b2e6877550589af655e0eb299038426e915
+    image: docker.io/openroad/orfs@sha256:279fba19e212e94356314c193552d2a615b2fd713fe69aae7cecb1d0dbd97f4e
+    image_tag: v3.0-4189-g93c42b2e6  # informational only
+
+librelane:
+  release: 3.0.16
+  commit: 01ddb25e4424f6f5aaf6b951b14a2b6fdcf737c0
+  image: ghcr.io/librelane/librelane@sha256:02d50f259d483979e126ef188a50f5b61e1d285b9d538312f280b087439b0302
+  image_tag: 3.0.16  # informational only
+  # ciel PDK hashes, from librelane/pdk_hashes.yaml at `commit`.
+  # LibreLane supports only these PDKs (no ASAP7 or NanGate45).
+  pdk_hashes:
+    sky130: 8afc8346a57fe1ab7934ba5a6056ea8b43078e71
+    gf180mcu: 54435919abffb937387ec956209f9cf5fd2dfbee
+    ihp-sg13g2: c4b8b4e5e7a05f375cca3815d51b3a37721fbf5c
+  # Tools inside the image (Nix), for provenance: OpenROAD, its ABC fork and OpenSTA from
+  # LibreLane's nix/*.nix at `commit`; the others from nix-eda@8f990fb7; versions checked by
+  # running the tools in the linux/amd64 image (sha256:4bc9042b...).
+  bundled_tools:
+    yosys: {version: "0.62", commit: 7326bb7d6641500ecb285c291a54a662cb1e76cf}
+    openroad: {version: 2026-02-17, commit: dcf36133a369abc8f3c5e5738cd4d82e4903c0e0}
+    openroad-abc: {commit: 4c756ffb8dff7c583e80c7970d117abd3dfddb5c}
+    opensta: {version: 2.7.0, commit: 857316ff001b2a8dbbdc5996944d08a6d38c87ab}
+    magic: {version: 8.3.623}
+    netgen: {version: 1.5.316}
+    klayout: {version: 0.30.7}
+
+# Standalone tools built from source by `eda-repro install-tools` into
+# tools/install/<tool>/<commit[:12]>/. Defaults match the pinned images above:
+# yosys/openroad from the ORFS submodules at orfs.commit, opensta from the OpenROAD
+# submodule, klayout from ORFS etc/DependencyInstaller.sh, magic/netgen from the
+# nix-eda revision locked by LibreLane (fossi-foundation/nix-eda@8f990fb7).
+tools:
+  swig:  # needed to build OpenROAD; built first
+    version: 4.3.0
+    repo: https://github.com/swig/swig.git
+    commit: 138507624bd1e0de72adff1b12a788e74133f94e
+  yosys:
+    version: 0.68+9  # The-OpenROAD-Project fork, v0.68 plus 9 commits
+    repo: https://github.com/The-OpenROAD-Project/yosys.git
+    commit: a5af9d690a43744bf6b2cc3dea2717c16b54621c
+  openroad:
+    version: orfs-26Q4
+    repo: https://github.com/The-OpenROAD-Project/OpenROAD.git
+    commit: c487fc7086ed2692b8e30cc4c16082788d30de12
+  opensta:
+    version: openroad-c487fc70  # OpenROAD src/sta submodule
+    repo: https://github.com/The-OpenROAD-Project/OpenSTA.git
+    commit: e983e15b2cb346badf8f23725fd3914d25312c44
+  magic:
+    version: 8.3.623
+    repo: https://github.com/RTimothyEdwards/magic.git
+    commit: fd12c39c37f26a0fe6e04698b1011e31b8bd3229
+  netgen:
+    version: 1.5.316
+    repo: https://github.com/RTimothyEdwards/netgen.git
+    commit: b76c9a17121f2b93e49889db7114fc6662657411
+  klayout:
+    version: 0.30.12
+    repo: https://github.com/KLayout/klayout.git
+    commit: e71272c3b178105bd2a2f25af54673a7af7ed60d

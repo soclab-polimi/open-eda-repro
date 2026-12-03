@@ -1,0 +1,8 @@
+/tools/
+/runs/
+/pdk/
+/docker/*
+!/docker/Dockerfile.librelane
+__pycache__/
+*.pyc
+/.venv/

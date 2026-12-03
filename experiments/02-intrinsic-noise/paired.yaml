@@ -1,0 +1,53 @@
+# E2 paired-comparison demonstration: three ORFS tuning changes (configuration B), each run on
+# the same class-A perturbations as the default configuration A (condition E2, same ids), plus
+# the unperturbed run (`none`) for the single-run comparison a paper would report.
+#   uv run eda-repro campaign run experiments/02-intrinsic-noise/paired.yaml --jobs 12
+#   uv run eda-repro campaign paired experiments/02-intrinsic-noise/paired.yaml \
+#       --baseline E2 --noise runs/02-intrinsic-noise/E2-noise.csv
+# Changes (pinned ORFS defaults: 1, 1, 100; no design below overrides the first two, and the
+# command-line value overrides TNS_END_PERCENT in config.mk):
+# - GPL_TIMING_DRIVEN=0: global placement ignores timing (expected: worse clock);
+# - GPL_ROUTABILITY_DRIVEN=0: global placement ignores congestion (expected: wirelength);
+# - TNS_END_PERCENT=5: repair only the worst 5% of violating endpoints (runtime knob).
+# Cases: aes with high (sky130hd) and low (asap7, nangate45) noise thresholds, gcd (T_design 0).
+# Long cases first.
+# GPL_TIMING_DRIVEN=0 on sky130 aes crashed OpenROAD (segfault in 5_1_grt repair) in 5 of seeds
+# 2..11, leaving fewer than MIN_PAIRS seed pairs: the last two groups add seeds 12..25 to that
+# case in both A (E2) and B. All completed pairs are used; the E2 noise table (E2.yaml) does not
+# include these extra A runs.
+campaign: 02-intrinsic-noise
+groups:
+  - condition: P-gpl-timing-off
+    flow: orfs
+    reference: 01-determinism/L0-seeded
+    threads: 4
+    variables: {GPL_TIMING_DRIVEN: "0"}
+    perturbations: &perturbations [none, seed:2..11, rename:1..10]
+    cases: &cases {sky130: [aes, gcd], asap7: [aes], nangate45: [aes]}
+  - condition: P-gpl-routability-off
+    flow: orfs
+    reference: 01-determinism/L0-seeded
+    threads: 4
+    variables: {GPL_ROUTABILITY_DRIVEN: "0"}
+    perturbations: *perturbations
+    cases: *cases
+  - condition: P-tns-end-5
+    flow: orfs
+    reference: 01-determinism/L0-seeded
+    threads: 4
+    variables: {TNS_END_PERCENT: "5"}
+    perturbations: *perturbations
+    cases: *cases
+  - condition: P-gpl-timing-off
+    flow: orfs
+    reference: 01-determinism/L0-seeded
+    threads: 4
+    variables: {GPL_TIMING_DRIVEN: "0"}
+    perturbations: &extra_seeds [seed:12..25]
+    cases: &extra_case {sky130: [aes]}
+  - condition: E2
+    flow: orfs
+    reference: 01-determinism/L0-seeded
+    threads: 4
+    perturbations: *extra_seeds
+    cases: *extra_case

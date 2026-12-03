@@ -1,0 +1,32 @@
+# Claims near T_high (TCAD revision; decided 2026-11-24): thresholds from 41-run seed pools,
+# fixed seeding (as E2). The aes pools are E2 + E2-pool (seeds 2..41, already run; sky130
+# seed 32 fails in global routing); jpeg asap7 adds seeds 12..41 (30 runs). RTL variants as in
+# E2 (T_design unchanged: extending it would need new verified variants).
+#   uv run eda-repro campaign run experiments/02-intrinsic-noise/E2-pool41-fixed.yaml --jobs 12
+#   uv run eda-repro campaign noise-ci experiments/02-intrinsic-noise/E2-pool41-fixed.yaml \
+#       --csv runs/02-intrinsic-noise/E2-pool41-fixed-noise-ci.csv
+#   uv run eda-repro campaign claims experiments/02-intrinsic-noise/E2-pool41-fixed.yaml \
+#       --noise-ci runs/02-intrinsic-noise/E2-pool41-fixed-noise-ci.csv \
+#       --csv runs/02-intrinsic-noise/E2-pool41-fixed-claims.csv
+#   uv run eda-repro campaign pool-check experiments/02-intrinsic-noise/E2-pool41-fixed.yaml \
+#       --noise-ci runs/02-intrinsic-noise/E2-noise-ci.csv \
+#       --csv runs/02-intrinsic-noise/E2-pool41-fixed-pool-check.csv
+campaign: 02-intrinsic-noise
+groups:
+  - condition: E2
+    flow: orfs
+    reference: 01-determinism/L0-seeded
+    threads: 4
+    perturbations: [seed:2..41, rename:1..10, reorder:1..10]
+    cases:
+      sky130: [aes]
+      asap7: [aes]
+      nangate45: [aes]
+
+  - condition: E2
+    flow: orfs
+    reference: 01-determinism/L0-seeded
+    threads: 4
+    perturbations: [seed:2..41]
+    cases:
+      asap7: [jpeg]

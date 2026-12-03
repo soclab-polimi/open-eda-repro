@@ -1,0 +1,16 @@
+# E1 level L3: tool build. The ORFS flow runs on the server's native build of the image's
+# commits (scripts/build_native.sh); the reference is the L0 run in the official image.
+#   scripts/build_native.sh fetch && sudo tools/src/orfs/<commit12>/setup.sh
+#   scripts/build_native.sh build --threads 16
+#   uv run eda-repro campaign run experiments/01-determinism/L3.yaml --jobs 6
+campaign: 01-determinism
+groups:
+  - condition: L3-native
+    flow: orfs
+    executor: native
+    reference: 01-determinism/L0-seeded
+    reps: 3
+    threads: 4
+    cases:
+      sky130: [ibex, aes, gcd]
+      nangate45: [ibex, aes, gcd]

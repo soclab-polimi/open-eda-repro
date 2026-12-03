@@ -1,0 +1,47 @@
+# D2 pilot (TCAD review, approved 2026-11-30): one default run of sky130hd `aes` at the ORFS
+# version of each published paper (versions.yaml orfs_versions), in ORFS's normal seeding.
+# Checks that the runner works with those images (make targets, metrics keys, output paths)
+# and gives the run time, before the D2 baseline campaign (reference + 10 seeds per claim case).
+# The default run also shows whether we reproduce the baseline value each paper reports.
+#   uv run eda-repro campaign run experiments/02-intrinsic-noise/D2-pilot.yaml --jobs 2 --pull
+campaign: 02-intrinsic-noise
+groups:
+  - condition: D2-orfs-agent
+    flow: orfs
+    orfs_version: orfs-agent
+    seeding: orfs-default
+    threads: 4
+    perturbations: [none]
+    cases:
+      sky130: [aes]
+
+  - condition: D2-audopeda
+    flow: orfs
+    orfs_version: audopeda
+    seeding: orfs-default
+    threads: 4
+    perturbations: [none]
+    cases:
+      sky130: [aes]
+
+  # Pilot with AuDoPEDA's Table 1 settings for sky130hd aes (arXiv v2, Table 1 and note 2;
+  # proposed 2026-11-30, run only once approved). At ORFS 93c42b the variables are
+  # CORE_UTILIZATION and PLACE_DENSITY_LB_ADDON (the latter overrides the design's
+  # PLACE_DENSITY); ENABLE_DPO=1 and EQUIVALENCE_CHECK=0 are already the defaults there, set
+  # explicitly; CORE_AREA/DIE_AREA empty = undefined (floorplan.tcl tests exists_and_non_empty).
+  # Aspect ratio and margin: the design's own. Target: their baseline rWL 659778.
+  - condition: D2-audopeda-table1
+    flow: orfs
+    orfs_version: audopeda
+    seeding: orfs-default
+    threads: 4
+    variables:
+      CORE_UTILIZATION: "30"
+      PLACE_DENSITY_LB_ADDON: "0.2"
+      ENABLE_DPO: "1"
+      EQUIVALENCE_CHECK: "0"
+      CORE_AREA: ""
+      DIE_AREA: ""
+    perturbations: [none]
+    cases:
+      sky130: [aes]

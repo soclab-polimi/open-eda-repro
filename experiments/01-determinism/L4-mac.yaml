@@ -1,0 +1,29 @@
+# E1 level L4: CPU and emulation, on the Apple M4 Mac (Docker Desktop, 8 CPUs, 24 GB, QEMU,
+# Rosetta off). The reference is the L0 run on the server (x86_64, linux/amd64, no emulation).
+#   caffeinate -i uv run eda-repro campaign run experiments/01-determinism/L4-mac.yaml --jobs 2 --pull
+# KMP_AFFINITY=disabled is needed under QEMU (LLVM OpenMP aborts reading the emulated CPU
+# topology); its effect alone is measured on the server by L1-kmp-affinity-disabled.
+# ORFS has no arm64 image, so the architecture comparison is LibreLane only.
+campaign: 01-determinism
+groups:
+  # Same pinned amd64 images, emulated by QEMU on arm64. Long cases first.
+  - condition: L4-qemu
+    flow: orfs
+    reference: 01-determinism/L0-seeded
+    reps: 3
+    env: {KMP_AFFINITY: disabled}
+    cases: {sky130: [aes, gcd]}
+  - condition: L4-qemu
+    flow: librelane
+    reference: 01-determinism/L0-seeded
+    reps: 3
+    env: {KMP_AFFINITY: disabled}
+    cases: {sky130: [aes, gcd]}
+
+  # The arm64 image of the same pinned LibreLane index, native on the M4.
+  - condition: L4-arm64
+    flow: librelane
+    platform: linux/arm64
+    reference: 01-determinism/L0-seeded
+    reps: 3
+    cases: {sky130: [aes, gcd]}

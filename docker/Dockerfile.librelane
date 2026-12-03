@@ -1,0 +1,41 @@
+FROM ubuntu:22.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends \
+    bash \
+    build-essential \
+    ca-certificates \
+    curl \
+    git \
+    python3 \
+    python3-pip \
+    python3-venv \
+    python3-setuptools \
+    python3-wheel \
+    sudo \
+    unzip \
+    libgl1-mesa-glx \
+    libx11-6 \
+  && rm -rf /var/lib/apt/lists/*
+
+RUN ln -sf /usr/bin/python3 /usr/bin/python
+
+RUN groupadd -r builder \
+  && useradd -m -r -g builder -s /bin/bash builder \
+  && mkdir -p /home/builder \
+  && echo "builder ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/builder \
+  && chmod 0440 /etc/sudoers.d/builder
+
+WORKDIR /workspace
+RUN mkdir -p /workspace && chown builder:builder /workspace
+
+VOLUME /data
+
+ENV DATA_DIR=/data
+ENV WORKSPACE=/workspace
+ENV HOME=/home/builder
+USER builder
+
+CMD ["/bin/bash"]

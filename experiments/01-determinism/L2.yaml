@@ -1,0 +1,73 @@
+# E1 level L2: number of threads. Only the thread count changes; the reference is the L0 run at
+# 4 threads (01-determinism/L0-seeded), so 4 is not repeated here. ORFS: NUM_CORES; LibreLane:
+# the runner sets -j, _OPENLANE_MAX_CORES and every *_THREADS variable to the same count.
+#   uv run eda-repro campaign run experiments/01-determinism/L2.yaml --jobs 6
+#   uv run eda-repro campaign summary experiments/01-determinism/L2.yaml
+# Long trials first (ariane133, then 1 thread).
+campaign: 01-determinism
+groups:
+  # Additional case study: 8 and 16 threads only (README, "Designs and technologies").
+  - condition: L2-threads-8
+    flow: orfs
+    reference: 01-determinism/L0-seeded
+    reps: 3
+    threads: 8
+    cases: {nangate45: [ariane133]}
+  - condition: L2-threads-16
+    flow: orfs
+    reference: 01-determinism/L0-seeded
+    reps: 3
+    threads: 16
+    cases: {nangate45: [ariane133]}
+
+  - condition: L2-threads-1
+    flow: orfs
+    reference: 01-determinism/L0-seeded
+    reps: 3
+    threads: 1
+    cases: &orfs_cases {sky130: [ibex, aes, gcd], nangate45: [ibex, aes, gcd], asap7: [aes]}
+  - condition: L2-threads-1
+    flow: librelane
+    reference: 01-determinism/L0-seeded
+    reps: 3
+    threads: 1
+    cases: &librelane_cases {sky130: [aes, gcd]}
+
+  - condition: L2-threads-2
+    flow: orfs
+    reference: 01-determinism/L0-seeded
+    reps: 3
+    threads: 2
+    cases: *orfs_cases
+  - condition: L2-threads-2
+    flow: librelane
+    reference: 01-determinism/L0-seeded
+    reps: 3
+    threads: 2
+    cases: *librelane_cases
+
+  - condition: L2-threads-8
+    flow: orfs
+    reference: 01-determinism/L0-seeded
+    reps: 3
+    threads: 8
+    cases: *orfs_cases
+  - condition: L2-threads-8
+    flow: librelane
+    reference: 01-determinism/L0-seeded
+    reps: 3
+    threads: 8
+    cases: *librelane_cases
+
+  - condition: L2-threads-16
+    flow: orfs
+    reference: 01-determinism/L0-seeded
+    reps: 3
+    threads: 16
+    cases: *orfs_cases
+  - condition: L2-threads-16
+    flow: librelane
+    reference: 01-determinism/L0-seeded
+    reps: 3
+    threads: 16
+    cases: *librelane_cases

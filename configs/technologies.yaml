@@ -1,0 +1,54 @@
+# Maps the `technology` names used in flow YAML configs to what each flow consumes.
+#   orfs.platform     -> ORFS flow/platforms/<platform> (must be in versions.yaml orfs.platforms)
+#   orfs.variables    -> extra make variables passed to ORFS
+#   orfs.lvs          -> run ORFS `make lvs` (KLayout); only platforms with an LVS deck
+#   librelane.family  -> ciel PDK family (must be in versions.yaml librelane.pdk_hashes)
+#   librelane.pdk     -> LibreLane PDK variant
+#   librelane.scl     -> LibreLane STD_CELL_LIBRARY
+#   librelane.sta_corner -> LibreLane corner whose setup slack is compared with ORFS (ORFS
+#                        times a single corner: the platform's typical library)
+# A technology without a `librelane` entry is ORFS-only.
+# Both flows must use the same cell library so QoR is comparable across flows.
+
+sky130:
+  orfs:
+    platform: sky130hd
+    lvs: true
+  librelane:
+    family: sky130
+    pdk: sky130A
+    scl: sky130_fd_sc_hd
+    sta_corner: nom_tt_025C_1v80  # ORFS sky130hd: sky130_fd_sc_hd__tt_025C_1v80.lib
+
+gf180mcu:
+  orfs:
+    platform: gf180
+    # Pinned explicitly (they match the ORFS defaults) to stay aligned with gf180mcuD
+    # (5 metal layers, thick top metal) and the 9-track 5V library used by LibreLane.
+    variables:
+      TRACK_OPTION: 9t
+      POWER_OPTION: 5v0
+      METAL_OPTION: 5LM_1TM
+      KVALUE: 9
+  librelane:
+    family: gf180mcu
+    pdk: gf180mcuD
+    scl: gf180mcu_fd_sc_mcu9t5v0  # LibreLane default is mcu7t5v0; aligned with ORFS
+
+ihp-sg13g2:
+  orfs:
+    platform: ihp-sg13g2
+  librelane:
+    family: ihp-sg13g2
+    pdk: ihp-sg13g2
+    scl: sg13g2_stdcell
+
+asap7:
+  orfs:
+    platform: asap7
+
+nangate45:
+  orfs:
+    platform: nangate45
+    # no LVS: the platform names flow/platforms/nangate45/lvs/FreePDK45.lylvs, which is not
+    # in the pinned image (make lvs fails)

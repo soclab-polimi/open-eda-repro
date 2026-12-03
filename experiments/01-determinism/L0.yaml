@@ -1,0 +1,35 @@
+# E1 level L0: repetition. Nothing changes between the runs of a case.
+#   uv run eda-repro campaign run experiments/01-determinism/L0.yaml --jobs 8 --pull
+#   uv run eda-repro campaign summary experiments/01-determinism/L0.yaml --csv runs/01-determinism/L0.csv
+# Long cases first in each technology, so that they do not run last.
+campaign: 01-determinism
+groups:
+  - condition: L0-seeded
+    flow: orfs
+    reps: 5
+    threads: 4
+    cases:
+      nangate45: [ariane133, jpeg, ibex, aes, gcd]
+      ihp-sg13g2: [jpeg, ibex, aes, gcd]
+      sky130: [jpeg, ibex, aes, gcd]
+      gf180mcu: [jpeg, ibex, aes, gcd]
+      asap7: [jpeg, ibex, aes, gcd]
+
+  # ORFS defaults (no seed variables): checks that fixing the seeds does not change L0.
+  - condition: L0-unseeded
+    flow: orfs
+    reps: 5
+    threads: 4
+    perturbations: [unseeded]
+    reference_perturbation: unseeded
+    cases:
+      sky130: [ibex, aes, gcd]
+      nangate45: [ibex, aes, gcd]
+      asap7: [aes]
+
+  - condition: L0-seeded
+    flow: librelane
+    reps: 5
+    threads: 4
+    cases:
+      sky130: [aes, gcd]

@@ -1,0 +1,67 @@
+# E2 with global routing in its normal mode (TCAD revision, P2 option b; decided 2026-11-23).
+# Every other E2 run sets GRT_SEED, which switches global routing to its randomized mode; ORFS
+# does not set it by default. Here `seeding: orfs-default` leaves every seed at ORFS's default
+# (unset, or the design configuration's own value) except those the perturbation changes:
+# `seed:N` sets GPL_RANDOM_SEED = OR_SEED = N and never GRT_SEED; RTL variants set no seed.
+# The reference of a case is a default ORFS run: L0-unseeded (7 cases, same command), otherwise
+# this condition's `none` run.
+#   uv run eda-repro campaign run experiments/02-intrinsic-noise/E2-normal.yaml --jobs 12
+#   uv run eda-repro campaign noise experiments/02-intrinsic-noise/E2-normal.yaml \
+#       --csv runs/02-intrinsic-noise/E2-normal-noise.csv
+# ariane133: its configuration sets GPL_RANDOM_SEED = 3 (fixed E2 overrides it with 1); the
+# reference keeps 3, so the seeds skip 3. Long cases first.
+campaign: 02-intrinsic-noise
+groups:
+  - condition: E2-normal
+    flow: orfs
+    seeding: orfs-default
+    threads: 4
+    perturbations: [none, seed:2, seed:4..12]
+    cases:
+      nangate45: [ariane133]
+
+  - condition: E2-normal
+    flow: orfs
+    seeding: orfs-default
+    threads: 4
+    perturbations: [none, seed:2..11]
+    cases:
+      ihp-sg13g2: [jpeg, ibex]
+      sky130: [jpeg]
+      gf180mcu: [jpeg, ibex]
+      asap7: [jpeg, ibex]
+      nangate45: [jpeg]
+
+  - condition: E2-normal
+    flow: orfs
+    seeding: orfs-default
+    threads: 4
+    perturbations: [none, seed:2..11, rename:1..10]
+    cases:
+      ihp-sg13g2: [aes, gcd]
+      gf180mcu: [aes, gcd]
+      asap7: [gcd]
+
+  # References from E1 L0 (unseeded = ORFS defaults, bit-identical across 5 repetitions).
+  - condition: E2-normal
+    flow: orfs
+    seeding: orfs-default
+    reference: 01-determinism/L0-unseeded
+    reference_perturbation: unseeded
+    threads: 4
+    perturbations: [seed:2..11]
+    cases:
+      sky130: [ibex]
+      nangate45: [ibex]
+
+  - condition: E2-normal
+    flow: orfs
+    seeding: orfs-default
+    reference: 01-determinism/L0-unseeded
+    reference_perturbation: unseeded
+    threads: 4
+    perturbations: [seed:2..11, rename:1..10]
+    cases:
+      sky130: [aes, gcd]
+      nangate45: [aes, gcd]
+      asap7: [aes]

@@ -1,0 +1,74 @@
+# E1 level L1: process state. One setting changes per condition; the reference is the L0 run
+# (ASLR on, PYTHONHASHSEED unset, the image's default locale, default environment).
+#   uv run eda-repro campaign run experiments/01-determinism/L1.yaml --jobs 8
+#   uv run eda-repro campaign summary experiments/01-determinism/L1.yaml
+# Locale: the images have no other locale than C / C.UTF-8 (ORFS: unset = C; LibreLane:
+# LC_ALL=C.UTF-8), so the condition switches to the other one.
+campaign: 01-determinism
+groups:
+  - condition: L1-aslr-off
+    flow: orfs
+    reference: 01-determinism/L0-seeded
+    reps: 3
+    aslr: false
+    cases: {sky130: [aes, gcd]}
+  - condition: L1-aslr-off
+    flow: librelane
+    reference: 01-determinism/L0-seeded
+    reps: 3
+    aslr: false
+    cases: {sky130: [gcd]}
+
+  - condition: L1-pythonhashseed-0
+    flow: orfs
+    reference: 01-determinism/L0-seeded
+    reps: 3
+    env: {PYTHONHASHSEED: "0"}
+    cases: {sky130: [aes, gcd]}
+  - condition: L1-pythonhashseed-0
+    flow: librelane
+    reference: 01-determinism/L0-seeded
+    reps: 3
+    env: {PYTHONHASHSEED: "0"}
+    cases: {sky130: [gcd]}
+
+  - condition: L1-locale
+    flow: orfs
+    reference: 01-determinism/L0-seeded
+    reps: 3
+    env: {LC_ALL: C.UTF-8}
+    cases: {sky130: [aes, gcd]}
+  - condition: L1-locale
+    flow: librelane
+    reference: 01-determinism/L0-seeded
+    reps: 3
+    env: {LC_ALL: C, LANG: C, LC_CTYPE: C}
+    cases: {sky130: [gcd]}
+
+  # Mytkowicz et al. (ASPLOS 2009): the environment size shifts the initial stack.
+  - condition: L1-env-padding
+    flow: orfs
+    reference: 01-determinism/L0-seeded
+    reps: 3
+    env_padding: 1000
+    cases: {sky130: [aes, gcd]}
+  - condition: L1-env-padding
+    flow: librelane
+    reference: 01-determinism/L0-seeded
+    reps: 3
+    env_padding: 1000
+    cases: {sky130: [gcd]}
+
+  # Control for L4 (QEMU needs KMP_AFFINITY=disabled): the same setting on the server.
+  - condition: L1-kmp-affinity-disabled
+    flow: orfs
+    reference: 01-determinism/L0-seeded
+    reps: 3
+    env: {KMP_AFFINITY: disabled}
+    cases: {sky130: [aes, gcd]}
+  - condition: L1-kmp-affinity-disabled
+    flow: librelane
+    reference: 01-determinism/L0-seeded
+    reps: 3
+    env: {KMP_AFFINITY: disabled}
+    cases: {sky130: [aes, gcd]}

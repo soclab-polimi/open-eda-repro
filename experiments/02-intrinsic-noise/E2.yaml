@@ -1,0 +1,79 @@
+# E2: equivalent inputs (class A) and small real changes (class B).
+# The reference run of each case is shared with E1: 01-determinism/L0-seeded, none/rep-01.
+#   uv run eda-repro campaign run experiments/02-intrinsic-noise/E2.yaml --jobs 8
+#   uv run eda-repro campaign summary experiments/02-intrinsic-noise/E2.yaml
+# `jpeg` gets RTL variants only if their equivalence proof finishes on the server (add them to
+# the second group then). Long cases first.
+campaign: 02-intrinsic-noise
+groups:
+  # Verilog designs: seeds, RTL variants, clock and utilization.
+  - condition: E2
+    flow: orfs
+    reference: 01-determinism/L0-seeded
+    threads: 4
+    perturbations:
+      [seed:2..11, rename:1..10, reorder:1..10,
+       clock:-0.01, clock:-0.005, clock:+0.005, clock:+0.01, utilization:-1, utilization:+1]
+    cases:
+      ihp-sg13g2: [aes, gcd]
+      sky130: [aes, gcd]
+      gf180mcu: [aes, gcd]
+      asap7: [aes, gcd]
+      nangate45: [gcd]
+
+  # aes on nangate45 starts from a floorplan DEF: no utilization perturbation.
+  - condition: E2
+    flow: orfs
+    reference: 01-determinism/L0-seeded
+    threads: 4
+    perturbations:
+      [seed:2..11, rename:1..10, reorder:1..10,
+       clock:-0.01, clock:-0.005, clock:+0.005, clock:+0.01]
+    cases:
+      nangate45: [aes]
+
+  # SystemVerilog (ibex) and jpeg (proof pending): seeds and class B only.
+  - condition: E2
+    flow: orfs
+    reference: 01-determinism/L0-seeded
+    threads: 4
+    perturbations: &orfs_no_rtl
+      [seed:2..11, clock:-0.01, clock:-0.005, clock:+0.005, clock:+0.01,
+       utilization:-1, utilization:+1]
+    cases:
+      ihp-sg13g2: [jpeg, ibex]
+      sky130: [jpeg, ibex]
+      gf180mcu: [jpeg, ibex]
+      asap7: [jpeg, ibex]
+      nangate45: [jpeg, ibex]
+
+  # Additional case study (long runs): seeds and class B only.
+  - condition: E2
+    flow: orfs
+    reference: 01-determinism/L0-seeded
+    threads: 4
+    perturbations: *orfs_no_rtl
+    cases:
+      nangate45: [ariane133]
+
+  # LibreLane has no user seed: RTL variants and class B only.
+  - condition: E2
+    flow: librelane
+    reference: 01-determinism/L0-seeded
+    threads: 4
+    perturbations:
+      [rename:1..10, reorder:1..10,
+       clock:-0.01, clock:-0.005, clock:+0.005, clock:+0.01, utilization:-1, utilization:+1]
+    cases:
+      sky130: [aes, gcd]
+
+  # Which step carries the seed noise: one ORFS seed variable changed at a time, the other two
+  # at 1 (decided 2026-10-26). Diagnostic only: T_seed uses the `seed` kind.
+  - condition: E2
+    flow: orfs
+    reference: 01-determinism/L0-seeded
+    threads: 4
+    perturbations: [seed_gpl:2..11, seed_grt:2..11, seed_or:2..11]
+    cases:
+      sky130: [aes]
+      nangate45: [aes]

@@ -1,0 +1,16 @@
+# Larger seed pools (TCAD revision, P3; decided 2026-11-23): 40 seeds + reference = 41 runs on
+# three aes cases, to check the threshold intervals of 11-run pools and to observe the null
+# tuner G(N) directly up to N = 41. Same condition and seeding as E2: seeds 2..11 come from
+# E2.yaml, seeds 12..25 of sky130 aes from paired.yaml; only the missing runs are new.
+#   uv run eda-repro campaign run experiments/02-intrinsic-noise/E2-pool.yaml --jobs 12
+campaign: 02-intrinsic-noise
+groups:
+  - condition: E2
+    flow: orfs
+    reference: 01-determinism/L0-seeded
+    threads: 4
+    perturbations: [seed:2..41]
+    cases:
+      sky130: [aes]
+      asap7: [aes]
+      nangate45: [aes]
